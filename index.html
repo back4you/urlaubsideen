@@ -39,6 +39,12 @@
   .tile .name { font-size: 18px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
   .tile .cred { font-size: 10.5px; color: rgba(255,255,255,.75); margin-top: 2px; }
   .tile.empty { display: flex; align-items: center; justify-content: center; border-style: dashed; border-color: #cfc8ba; color: var(--muted); background: transparent; aspect-ratio: 4/3; font-size: 14.5px; text-align: center; }
+  .hr { border-top: 1px solid #d9d2c4; margin: 34px 0 4px; }
+  .sec.past h2, .sec.past .n { color: var(--muted); }
+  .grid.past { background: var(--panel2); padding: 14px; border-radius: 20px; border: 1px solid #e8e3d8; }
+  .grid.past .tile img { filter: sepia(.3) saturate(.8) brightness(.98); }
+  .grid.past .tile:hover img { filter: none; }
+  .dt { font-size: 11.5px; color: rgba(255,255,255,.88); margin-top: 2px; }
   .tile.drag-src { opacity: .35; }
   [data-sec] { border-radius: 16px; padding: 2px; }
   [data-sec].drop-ok { outline: 2px dashed var(--acc); outline-offset: 6px; background: var(--acc-soft); }
@@ -74,13 +80,13 @@
 <div class="wrap" id="app"></div>
 <script>
 "use strict";
-const APP = "urlaubs-ideen", VER = "1.1";
+const APP = "urlaubs-ideen", VER = "1.2";
 const SECTIONS = [
   { key: "Aktuell in Planung", emoji: "🧭", title: "Aktuell in Planung" },
   { key: "Eines Tages", emoji: "💭", title: "Eines Tages" },
   { key: "Vergangenheit", emoji: "🕰️", title: "Aus der Vergangenheit" }
 ];
-const FIELDS = { name: "Name", img: "Bild-URL", cred: "Fotograf", notes: "Notizen", status: "Status" };
+const FIELDS = { name: "Name", img: "Bild-URL", cred: "Fotograf", notes: "Notizen", status: "Status", date: "Datum" };
 let st = { view: "start", rows: [], loading: false, err: "", editing: null, add: null, cfgOpen: false };
 
 // ---------- helpers ----------
@@ -132,6 +138,9 @@ async function loadRows() {
 }
 
 const secOf = r => norm(fv(r, FIELDS.status)) || "Eines Tages";
+const isUnknown = r => { const s = norm(fv(r, FIELDS.status)); return s !== "" && !SECTIONS.some(x => x.key === s); };
+const fvDate = r => { const v = fv(r, FIELDS.date); if (!v) return ""; if (typeof v === "string") return v.slice(0, 10); if (v.date) return String(v.date).slice(0, 10); return ""; };
+const fmtDe = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? `${m[3]}.${m[2]}.${m[1]}` : ""; };
 const rowPatch = (id, body) => baserow(`${id}/?user_field_names=true`, { method: "PATCH", body: JSON.stringify(body) });
 
 // ---------- views ----------
@@ -150,18 +159,33 @@ function renderMain() {
     <div><button class="icon-btn" title="Idee hinzufügen" onclick="openAdd()">➕</button>
     <button class="icon-btn" title="Einstellungen" onclick="st.cfgOpen=true;render()">⚙️</button></div></header>`;
   if (st.err) h += `<div class="banner">${esc(st.err)}</div>`;
+  const unknown = st.rows.filter(isUnknown);
+  if (unknown.length) h += `<div class="banner">⚠️ ${unknown.length} Eintrag/Einträge mit unbekanntem Status (${unknown.map(r => esc(norm(fv(r, FIELDS.status)))).join(", ")}) – unten bei „Nicht einsortiert". Erwartete Status-Optionen: ${SECTIONS.map(s => esc(s.key)).join(" · ")}</div>`;
   for (const s of SECTIONS) {
-    const rows = st.rows.filter(r => secOf(r) === s.key);
-    h += `<div class="sec"><h2>${s.emoji} ${s.title}</h2><span class="n">${rows.length}</span></div>
-      <div class="grid" data-sec="${esc(s.key)}">`;
+    const rows = st.rows.filter(r => !isUnknown(r) && secOf(r) === s.key);
+    if (s.key === "Vergangenheit") h += `<div class="hr"></div>`;
+    h += `<div class="sec${s.key === "Vergangenheit" ? " past" : ""}"><h2>${s.emoji} ${s.title}</h2><span class="n">${rows.length}</span></div>
+      <div class="grid${s.key === "Vergangenheit" ? " past" : ""}" data-sec="${esc(s.key)}">`;
     for (const r of rows) {
-      const img = fv(r, FIELDS.img), cred = fv(r, FIELDS.cred);
+      const img = fv(r, FIELDS.img), cred = fv(r, FIELDS.cred), dt = fvDate(r);
       h += `<div class="tile" onpointerdown="tileDown(event, ${r.id})" onclick="tileClick(${r.id})">
         ${img ? `<img src="${esc(img)}" alt="${esc(fv(r, FIELDS.name))}" loading="lazy" draggable="false">` : ""}
         <div class="cap"><div class="name">${esc(fv(r, FIELDS.name) || "(ohne Name)")}</div>
+        ${dt ? `<div class="dt">📅 ${esc(fmtDe(dt))}</div>` : ""}
         ${cred ? `<div class="cred">Foto: ${esc(cred)} / Unsplash</div>` : ""}</div></div>`;
     }
     if (!rows.length) h += `<div class="tile empty" onclick="openAdd('${esc(s.key)}')">Noch nichts hier<br>➕ Idee hinzufügen</div>`;
+    h += `</div>`;
+  }
+  if (unknown.length) {
+    h += `<div class="sec"><h2>❓ Nicht einsortiert</h2><span class="n">${unknown.length}</span></div><div class="grid">`;
+    for (const r of unknown) {
+      const img = fv(r, FIELDS.img);
+      h += `<div class="tile" onpointerdown="tileDown(event, ${r.id})" onclick="tileClick(${r.id})">
+        ${img ? `<img src="${esc(img)}" alt="" loading="lazy" draggable="false">` : ""}
+        <div class="cap"><div class="name">${esc(fv(r, FIELDS.name) || "(ohne Name)")}</div>
+        <div class="dt">Status: ${esc(norm(fv(r, FIELDS.status)))}</div></div></div>`;
+    }
     h += `</div>`;
   }
   if (!st.rows.length && !st.err) h += `<div class="msg">Noch keine Ideen. Lege die erste an mit ➕ !</div>`;
@@ -178,12 +202,33 @@ function renderCfg(first) {
     <label>Baserow API-Token</label><input id="cfToken" type="password" value="${esc(c.token || "")}" placeholder="Token mit Lesen+Schreiben">
     <label>Tabellen-ID</label><input id="cfTable" value="${esc(c.tableId || "")}" placeholder="z. B. 12345">
     <label>Benötigte Felder in der Tabelle (einmal anlegen):<br>
-    Name (Text) · Bild-URL (Text) · Fotograf (Text) · Notizen (Mehrzeilig) · Status (Einfachauswahl: ${SECTIONS.map(s => esc(s.key)).join(" · ")})</label>
+    Name (Text) · Bild-URL (Text) · Fotograf (Text) · Notizen (Mehrzeilig) · Datum (Datum) · Status (Einfachauswahl: ${SECTIONS.map(s => esc(s.key)).join(" · ")})</label>
     <h3 style="margin-top:20px">Unsplash</h3>
     <label>Unsplash Access Key (optional – für die Bildersuche beim Anlegen; ohne Key kannst du Bild-URLs manuell einfügen)</label>
     <input id="cfUnsplash" type="password" value="${esc(c.unsplashKey || "")}" placeholder="Access Key von unsplash.com/developers">
     <div class="row"><button class="primary grow" onclick="saveSettings()">💾 Speichern & öffnen</button></div>
+    <div class="row"><button class="grow" onclick="diagTest()">🔍 Daten prüfen (Verbindung & Zeilen)</button></div>
+    ${st.diag ? `<div class="cred-detail" style="background:var(--panel2);border-radius:12px;padding:12px;margin-top:12px;white-space:pre-wrap;font-size:13px">${st.diag}</div>` : ""}
   </div>`;
+}
+async function diagTest() {
+  const t = document.getElementById("cfToken");
+  if (t) saveCfg({ token: norm(t.value), tableId: norm(document.getElementById("cfTable").value), unsplashKey: norm(document.getElementById("cfUnsplash").value) });
+  st.diag = "Prüfe …"; render();
+  try {
+    const d = await baserow(`?user_field_names=true&page=1&size=100`);
+    const rows = d.results || [];
+    let out = `✅ Verbindung ok – ${rows.length} Zeile(n) geladen${d.next ? " (und weitere Seiten!)" : ""}\n\n`;
+    out += "Erwartete Status-Optionen: " + SECTIONS.map(s => s.key).join(" · ") + "\n\n";
+    if (!rows.length) out += "⚠️ Keine Zeilen gefunden. Prüfe: Steht in der Baserow-URL hinter /table/ dieselbe ID wie hier? Hat der Token Lesen-Rechte für genau diese Tabelle (Token in Baserow bearbeiten)?";
+    rows.forEach(r => {
+      const stat = norm(fv(r, FIELDS.status)) || "(leer – landet bei „Eines Tages“)";
+      const known = !isUnknown(r) ? "✓" : "⚠️ UNBEKANNT – erscheint bei „Nicht einsortiert";
+      out += `\n• ${fv(r, FIELDS.name) || "(ohne Name)"} | Status: ${stat} ${known} | Datum: ${fvDate(r) || "–"}`;
+    });
+    st.diag = out;
+  } catch (e) { st.diag = "❌ " + friendly(e) + "\n\nTipps: Tabellen-ID steht in der Baserow-URL hinter /table/ (nicht die View-ID). Token in Baserow öffnen und Häkchen für Lesen+Schreiben bei dieser Tabelle setzen – Tokens haben pro Tabelle eigene Rechte, auch nachträglich änderbar."; }
+  render();
 }
 function saveSettings() {
   saveCfg({ token: norm(document.getElementById("cfToken").value), tableId: norm(document.getElementById("cfTable").value), unsplashKey: norm(document.getElementById("cfUnsplash").value) });
@@ -208,6 +253,8 @@ function renderAdd() {
     ${a.saveErr ? `<div class="banner">${esc(a.saveErr)}</div>` : ""}
     <label>Location / Name</label>
     <input id="addName" value="${esc(a.name)}" placeholder="z. B. Lisbon" oninput="st.add.name=this.value">
+    <label>Datum (optional – wann war bzw. ist der Urlaub)</label>
+    <input type="date" value="${esc(a.date)}" oninput="st.add.date=this.value">
     <label>Kategorie</label>
     <div class="seg">${SECTIONS.map(s => `<button class="${a.sec === s.key ? "on" : ""}" onclick="st.add.sec='${esc(s.key)}';render()">${s.emoji} ${esc(s.title)}</button>`).join("")}</div>
     <label>Bild: Unsplash-Suche <span style="font-size:11px">(Name oben wird als Suchwort genommen)</span></label>
@@ -242,13 +289,14 @@ async function doAdd() {
   const body = {
     [FIELDS.name]: norm(a.name), [FIELDS.status]: a.sec,
     [FIELDS.img]: norm(a.url) || (img ? img.full : ""),
-    [FIELDS.cred]: img ? img.credit : "", [FIELDS.notes]: ""
+    [FIELDS.cred]: img ? img.credit : "", [FIELDS.notes]: "",
+    [FIELDS.date]: norm(a.date) || null
   };
   try { await baserow("?user_field_names=true", { method: "POST", body: JSON.stringify(body) }); }
   catch (e) { a.saveErr = "Speichern fehlgeschlagen: " + friendly(e); render(); return; }
   st.add = null; loadRows();
 }
-function openAdd(sec) { st.add = { name: "", sec: sec || "Aktuell in Planung", url: "", results: null, picked: null, searching: false, error: "", saveErr: "" }; render(); }
+function openAdd(sec) { st.add = { name: "", sec: sec || "Aktuell in Planung", url: "", date: "", results: null, picked: null, searching: false, error: "", saveErr: "" }; render(); }
 
 function renderEdit() {
   const d = st.editing;
@@ -256,6 +304,8 @@ function renderEdit() {
     ${d.img ? `<img class="detail-img" src="${esc(d.img)}" alt="">` : ""}
     <h3 style="margin-top:14px">${esc(d.name)}</h3>
     <label>Name</label><input value="${esc(d.name)}" oninput="st.editing.name=this.value">
+    <label>Datum (wann war bzw. ist der Urlaub)</label>
+    <input type="date" value="${esc(d.date)}" oninput="st.editing.date=this.value">
     <label>Kategorie</label>
     <div class="seg">${SECTIONS.map(s => `<button class="${d.sec === s.key ? "on" : ""}" onclick="st.editing.sec='${esc(s.key)}';render()">${s.emoji} ${esc(s.title)}</button>`).join("")}</div>
     <label>Notizen</label>
@@ -269,12 +319,12 @@ function renderEdit() {
 }
 function openEdit(id) {
   const r = st.rows.find(x => x.id === id); if (!r) return;
-  st.editing = { row: r, id, name: fv(r, FIELDS.name), sec: secOf(r), notes: fv(r, FIELDS.notes), img: fv(r, FIELDS.img) };
+  st.editing = { row: r, id, name: fv(r, FIELDS.name), sec: secOf(r), notes: fv(r, FIELDS.notes), img: fv(r, FIELDS.img), date: fvDate(r) };
   render();
 }
 async function doSave() {
   const d = st.editing;
-  try { await rowPatch(d.id, { [FIELDS.name]: norm(d.name), [FIELDS.status]: d.sec, [FIELDS.notes]: d.notes, [FIELDS.img]: norm(d.img) }); }
+  try { await rowPatch(d.id, { [FIELDS.name]: norm(d.name), [FIELDS.status]: d.sec, [FIELDS.notes]: d.notes, [FIELDS.img]: norm(d.img), [FIELDS.date]: norm(d.date) || null }); }
   catch (e) { document.getElementById("edMsg").textContent = "Fehler: " + friendly(e); return; }
   st.editing = null; loadRows();
 }
