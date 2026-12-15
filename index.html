@@ -81,7 +81,7 @@
 <div class="wrap" id="app"></div>
 <script>
 "use strict";
-const APP = "urlaubs-ideen", VER = "1.5";
+const APP = "urlaubs-ideen", VER = "1.6";
 const SECTIONS = [
   { key: "Aktuell in Planung", emoji: "🧭", title: "Aktuell in Planung" },
   { key: "Eines Tages", emoji: "💭", title: "Eines Tages" },
@@ -121,15 +121,39 @@ function baserow(path, opts = {}) {
   }).then(async r => {
     if (!r.ok) {
       let d = "";
-      try { d = " – " + (await r.json()).error || ""; } catch (e) {}
-      throw new Error("Baserow-Fehler " + r.status + (r.status === 401 ? " (Token falsch?)" : r.status === 400 ? d : ""));
+      try {
+        const j = await r.json();
+        if (j.detail) d = " – " + (typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail)).slice(0, 220);
+        else if (j.error) d = " – " + j.error;
+      } catch (e) {}
+      throw new Error("Baserow-Fehler " + r.status + (r.status === 401 ? " (Token falsch?)" : d));
     }
     return r.status === 204 ? null : r.json();
   });
 }
+async function loadFields() {
+  const c = cfg();
+  try {
+    const r = await fetch(`https://api.baserow.io/api/database/fields/table/${c.tableId}/`, { headers: { "Authorization": "Token " + c.token } });
+    if (!r.ok) { st.fields = null; return; }
+    const fs = await r.json();
+    st.fields = Array.isArray(fs) ? fs.map(f => f.name) : null;
+  } catch (e) { st.fields = null; }
+}
+const sendBody = body => {
+  const nk = s => String(s).toLowerCase().replace(/[\s\-_]/g, "");
+  if (!st.fields) return body;
+  const out = {};
+  for (const [k, v] of Object.entries(body)) {
+    const actual = st.fields.find(f => nk(f) === nk(k));
+    if (actual) out[actual] = v;
+  }
+  return out;
+};
 
 async function loadRows() {
   st.loading = true; st.err = ""; render();
+  await loadFields();
   try {
     let all = [], page = 1;
     while (true) {
@@ -154,7 +178,7 @@ const secOf = r => {
 const isUnknown = r => statusRaw(r) !== "" && secOf(r) === "";
 const fvDate = r => { const v = fv(r, FIELDS.date); if (!v) return ""; if (typeof v === "string") return v.slice(0, 10); if (v.date) return String(v.date).slice(0, 10); return ""; };
 const fmtDe = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? `${m[3]}.${m[2]}.${m[1]}` : ""; };
-const rowPatch = (id, body) => baserow(`${id}/?user_field_names=true`, { method: "PATCH", body: JSON.stringify(body) });
+const rowPatch = (id, body) => baserow(`${id}/?user_field_names=true`, { method: "PATCH", body: JSON.stringify(sendBody(body)) });
 
 // ---------- views ----------
 function render() {
@@ -305,7 +329,7 @@ async function doAdd() {
     [FIELDS.cred]: img ? img.credit : "", [FIELDS.notes]: "",
     [FIELDS.date]: norm(a.date) || null
   };
-  try { await baserow("?user_field_names=true", { method: "POST", body: JSON.stringify(body) }); }
+  try { await baserow("?user_field_names=true", { method: "POST", body: JSON.stringify(sendBody(body)) }); }
   catch (e) { a.saveErr = "Speichern fehlgeschlagen: " + friendly(e); render(); return; }
   st.add = null; loadRows();
 }
