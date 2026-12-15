@@ -40,7 +40,7 @@
   .tile .name { font-size: 18px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
   .tile .cred { font-size: 10.5px; color: rgba(255,255,255,.75); margin-top: 2px; }
   .tile.empty { display: flex; align-items: center; justify-content: center; border-style: dashed; border-color: #cfc8ba; color: var(--muted); background: transparent; aspect-ratio: 4/3; font-size: 14.5px; text-align: center; }
-  .tile.add { display: flex; align-items: center; justify-content: center; border-style: dashed; border-color: #d5cebe; background: transparent; aspect-ratio: 4/3; color: #a8a094; font-family: 'Fraunces', Georgia, serif; font-size: 26px; font-weight: 500; }
+  .tile.add { display: flex; align-items: center; justify-content: center; border-style: dashed; border-color: #d5cebe; background: transparent; aspect-ratio: 4/3; color: #a8a094; font-family: 'Fraunces', Georgia, serif; font-size: 42px; font-weight: 500; }
   .tile.add:hover { color: var(--acc); border-color: var(--acc); box-shadow: none; }
   .hr { border-top: 1px solid #d9d2c4; margin: 34px 0 4px; }
   .sec.past h2, .sec.past .n { color: var(--muted); }
@@ -83,7 +83,7 @@
 <div class="wrap" id="app"></div>
 <script>
 "use strict";
-const APP = "urlaubs-ideen", VER = "1.8";
+const APP = "urlaubs-ideen", VER = "1.9";
 const SECTIONS = [
   { key: "Aktuell in Planung", emoji: "🧭", title: "Aktuell in Planung" },
   { key: "Eines Tages", emoji: "💭", title: "Eines Tages" },
@@ -304,16 +304,15 @@ function renderAdd() {
     ${a.saveErr ? `<div class="banner">${esc(a.saveErr)}</div>` : ""}
     <label>Location / Name</label>
     <input id="addName" value="${esc(a.name)}" placeholder="z. B. Lisbon" oninput="st.add.name=this.value">
-    <label>Datum (optional – wann war bzw. ist der Urlaub)</label>
+    <label>Datum</label>
     <input type="date" value="${esc(a.date)}" oninput="st.add.date=this.value">
     <label>Kategorie</label>
     <div class="seg">${SECTIONS.map(s => `<button class="${a.sec === s.key ? "on" : ""}" onclick="st.add.sec='${esc(s.key)}';render()">${s.emoji} ${esc(s.title)}</button>`).join("")}</div>
-    <label>Bild: Unsplash-Suche <span style="font-size:11px">(Name oben wird als erstes Suchwort genommen)</span></label>
+    <label>Bild: Unsplash-Suche</label>
     <div class="row" style="margin:6px 0 0"><button class="grow" onclick="firstSearch()">🔍 Bilder suchen</button></div>
     ${a.searched ? `<div class="row" style="margin:10px 0 0">
       <input value="${esc(a.searchQ)}" placeholder="Suchwort" oninput="st.add.searchQ=this.value" style="flex:1;min-width:140px">
-      <button onclick="doSearch()">🔍 Erneut suchen</button></div>
-      <div class="hint">Suchwort ändern, ohne den Namen anzufassen.</div>` : ""}
+      <button onclick="doSearch()">🔍 Erneut suchen</button></div>` : ""}
     ${cfg().unsplashKey ? "" : `<div class="cred-detail">Kein Unsplash-Key gesetzt – nur manuelle Bild-URL (siehe unten).</div>`}
     ${photos}
     <label>Oder Bild-URL manuell einfügen</label>
@@ -360,7 +359,7 @@ function renderEdit() {
     ${d.img ? `<img class="detail-img" src="${esc(d.img)}" alt="">` : ""}
     <h3 style="margin-top:14px">${esc(d.name)}</h3>
     <label>Name</label><input value="${esc(d.name)}" oninput="st.editing.name=this.value">
-    <label>Datum (wann war bzw. ist der Urlaub)</label>
+    <label>Datum</label>
     <input type="date" value="${esc(d.date)}" oninput="st.editing.date=this.value">
     <label>Kategorie</label>
     <div class="seg">${SECTIONS.map(s => `<button class="${d.sec === s.key ? "on" : ""}" onclick="st.editing.sec='${esc(s.key)}';render()">${s.emoji} ${esc(s.title)}</button>`).join("")}</div>
