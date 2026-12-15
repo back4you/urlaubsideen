@@ -81,7 +81,7 @@
 <div class="wrap" id="app"></div>
 <script>
 "use strict";
-const APP = "urlaubs-ideen", VER = "1.3";
+const APP = "urlaubs-ideen", VER = "1.4";
 const SECTIONS = [
   { key: "Aktuell in Planung", emoji: "🧭", title: "Aktuell in Planung" },
   { key: "Eines Tages", emoji: "💭", title: "Eines Tages" },
@@ -97,9 +97,13 @@ const cfg = () => JSON.parse(localStorage.getItem(APP + "-cfg") || "null") || {}
 const saveCfg = c => localStorage.setItem(APP + "-cfg", JSON.stringify(c));
 const fv = (r, f) => {
   if (!r) return "";
-  if (f in r) return r[f];
-  const k = Object.keys(r).find(k => k.toLowerCase() === f.toLowerCase());
-  return k ? r[k] : "";
+  let v = f in r ? r[f] : "";
+  if (v === "" || v === undefined) {
+    const k = Object.keys(r).find(k => k.toLowerCase() === f.toLowerCase());
+    if (k) v = r[k];
+  }
+  if (v && typeof v === "object" && "value" in v) return v.value;
+  return v;
 };
 const norm = s => String(s ?? "").trim();
 const friendly = e => {
@@ -138,8 +142,16 @@ async function loadRows() {
   st.loading = false; render();
 }
 
-const secOf = r => norm(fv(r, FIELDS.status)) || "Eines Tages";
-const isUnknown = r => { const s = norm(fv(r, FIELDS.status)); return s !== "" && !SECTIONS.some(x => x.key === s); };
+const statusRaw = r => norm(fv(r, FIELDS.status));
+const ALIASES = { "aus der vergangenheit": "Vergangenheit" };
+const secOf = r => {
+  const s = statusRaw(r).toLowerCase();
+  if (!s) return "Eines Tages";
+  if (ALIASES[s]) return ALIASES[s];
+  const f = SECTIONS.find(x => x.key.toLowerCase() === s);
+  return f ? f.key : "";
+};
+const isUnknown = r => statusRaw(r) !== "" && secOf(r) === "";
 const fvDate = r => { const v = fv(r, FIELDS.date); if (!v) return ""; if (typeof v === "string") return v.slice(0, 10); if (v.date) return String(v.date).slice(0, 10); return ""; };
 const fmtDe = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? `${m[3]}.${m[2]}.${m[1]}` : ""; };
 const rowPatch = (id, body) => baserow(`${id}/?user_field_names=true`, { method: "PATCH", body: JSON.stringify(body) });
@@ -161,7 +173,7 @@ function renderMain() {
     <button class="icon-btn" title="Einstellungen" onclick="st.cfgOpen=true;render()">⚙️</button></div></header>`;
   if (st.err) h += `<div class="banner">${esc(st.err)}</div>`;
   const unknown = st.rows.filter(isUnknown);
-  if (unknown.length) h += `<div class="banner">⚠️ ${unknown.length} Eintrag/Einträge mit unbekanntem Status (${unknown.map(r => esc(norm(fv(r, FIELDS.status)))).join(", ")}) – unten bei „Nicht einsortiert". Erwartete Status-Optionen: ${SECTIONS.map(s => esc(s.key)).join(" · ")}</div>`;
+  if (unknown.length) h += `<div class="banner">⚠️ ${unknown.length} Eintrag/Einträge mit unbekanntem Status (${unknown.map(r => esc(statusRaw(r))).join(", ")}) – unten bei „Nicht einsortiert". Erwartete Status-Optionen: ${SECTIONS.map(s => esc(s.key)).join(" · ")} („Aus der Vergangenheit" zählt als „Vergangenheit")</div>`;
   for (const s of SECTIONS) {
     const rows = st.rows.filter(r => !isUnknown(r) && secOf(r) === s.key);
     if (s.key === "Vergangenheit") h += `<div class="hr"></div>`;
@@ -185,7 +197,7 @@ function renderMain() {
       h += `<div class="tile" onpointerdown="tileDown(event, ${r.id})" onclick="tileClick(${r.id})">
         ${img ? `<img src="${esc(img)}" alt="" loading="lazy" draggable="false">` : ""}
         <div class="cap"><div class="name">${esc(fv(r, FIELDS.name) || "(ohne Name)")}</div>
-        <div class="dt">Status: ${esc(norm(fv(r, FIELDS.status)))}</div></div></div>`;
+        <div class="dt">Status: ${esc(statusRaw(r))}</div></div></div>`;
     }
     h += `</div>`;
   }
@@ -223,7 +235,7 @@ async function diagTest() {
     out += "Erwartete Status-Optionen: " + SECTIONS.map(s => s.key).join(" · ") + "\n\n";
     if (!rows.length) out += "⚠️ Keine Zeilen gefunden. Prüfe: Steht in der Baserow-URL hinter /table/ dieselbe ID wie hier? Hat der Token Lesen-Rechte für genau diese Tabelle (Token in Baserow bearbeiten)?";
     rows.forEach(r => {
-      const stat = norm(fv(r, FIELDS.status)) || "(leer – landet bei „Eines Tages“)";
+      const stat = statusRaw(r) || "(leer – landet bei „Eines Tages“)";
       const known = !isUnknown(r) ? "✓" : "⚠️ UNBEKANNT – erscheint bei „Nicht einsortiert";
       out += `\n• ${fv(r, FIELDS.name) || "(ohne Name)"} | Status: ${stat} ${known} | Datum: ${fvDate(r) || "–"}`;
     });
