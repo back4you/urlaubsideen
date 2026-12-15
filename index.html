@@ -81,7 +81,7 @@
 <div class="wrap" id="app"></div>
 <script>
 "use strict";
-const APP = "urlaubs-ideen", VER = "1.4";
+const APP = "urlaubs-ideen", VER = "1.5";
 const SECTIONS = [
   { key: "Aktuell in Planung", emoji: "🧭", title: "Aktuell in Planung" },
   { key: "Eines Tages", emoji: "💭", title: "Eines Tages" },
@@ -431,7 +431,7 @@ function tileUp(e) {
   }
 }
 
-render();
+if (cfg().token && cfg().tableId) loadRows(); else render();
 </script>
 </body>
 </html>
