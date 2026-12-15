@@ -4,41 +4,52 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Urlaubsideen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --bg: #0f172a; --panel: #1e293b; --panel2: #334155;
-    --txt: #f1f5f9; --muted: #94a3b8; --acc: #38bdf8; --acc2: #22d3ee;
-    --green: #34d399; --red: #f87171; --amber: #fbbf24;
+    --bg: #f7f4ee; --panel: #ffffff; --panel2: #efebe3;
+    --txt: #2b2620; --muted: #8d8578; --acc: #b36551; --acc-soft: #f3e2dc;
+    --green: #5e7d5a; --red: #b5483c; --line: #e4ded2;
   }
-  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--txt); min-height: 100vh; }
-  button { font-family: inherit; cursor: pointer; border: none; border-radius: 10px; padding: 10px 16px; font-size: 15px; background: var(--panel2); color: var(--txt); }
-  button.primary { background: var(--acc); color: #082f49; font-weight: 600; }
-  button.green { background: var(--green); color: #052e1a; font-weight: 600; }
+  body { font-family: 'Karla', system-ui, sans-serif; background: var(--bg); color: var(--txt); min-height: 100vh; }
+  h1, h2, .name, .gname { font-family: 'Fraunces', Georgia, serif; }
+  button { font-family: 'Karla', system-ui, sans-serif; cursor: pointer; border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; font-size: 15px; background: var(--panel); color: var(--txt); }
+  button.primary { background: var(--acc); color: #fff; border-color: var(--acc); font-weight: 700; }
+  button.green { background: var(--green); color: #fff; border-color: var(--green); font-weight: 700; }
   button.danger { background: transparent; color: var(--red); border: 1px solid var(--red); }
-  button:disabled { opacity: .5; cursor: default; }
-  input, textarea, select { font-family: inherit; font-size: 15px; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #475569; background: var(--bg); color: var(--txt); }
+  button:disabled { opacity: .45; cursor: default; }
+  input, textarea, select { font-family: 'Karla', system-ui, sans-serif; font-size: 15px; width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--txt); }
   textarea { min-height: 90px; resize: vertical; }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 16px; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0 14px; }
-  h1 { font-size: 22px; }
-  .icon-btn { padding: 8px 12px; font-size: 17px; background: transparent; border: 1px solid #475569; }
-  .sec { margin: 26px 0 10px; display: flex; align-items: center; gap: 10px; }
-  .sec h2 { font-size: 18px; }
-  .sec .n { background: var(--panel2); border-radius: 999px; font-size: 13px; padding: 2px 10px; color: var(--muted); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 18px 16px 40px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0 16px; }
+  h1 { font-size: 27px; font-weight: 500; letter-spacing: .01em; }
+  .icon-btn { padding: 8px 12px; font-size: 16px; background: var(--panel); }
+  .sec { margin: 30px 0 12px; display: flex; align-items: baseline; gap: 10px; }
+  .sec h2 { font-size: 19px; font-weight: 500; }
+  .sec .n { font-size: 13px; color: var(--muted); }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
   @media (max-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-  .tile { position: relative; border-radius: 14px; overflow: hidden; cursor: pointer; aspect-ratio: 4/3; background: var(--panel); border: 1px solid #33415580; transition: transform .15s; }
-  .tile:hover { transform: translateY(-3px); }
-  .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .tile .cap { position: absolute; inset: auto 0 0 0; padding: 26px 12px 10px; background: linear-gradient(transparent, rgba(2,6,23,.88)); }
-  .tile .name { font-size: 17px; font-weight: 700; text-shadow: 0 1px 3px #000a; }
-  .tile .cred { font-size: 10.5px; color: #cbd5e1cc; margin-top: 2px; }
-  .tile.empty { display: flex; align-items: center; justify-content: center; border-style: dashed; border-color: #475569; color: var(--muted); background: transparent; aspect-ratio: 4/3; font-size: 15px; }
+  .tile { position: relative; border-radius: 16px; overflow: hidden; cursor: pointer; aspect-ratio: 4/3; background: var(--panel2); border: 1px solid var(--line); transition: transform .15s, box-shadow .15s; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .tile:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(43,38,32,.12); }
+  .tile img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .tile .cap { position: absolute; inset: auto 0 0 0; padding: 30px 14px 12px; background: linear-gradient(transparent, rgba(43,38,32,.78)); }
+  .tile .name { font-size: 18px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .tile .cred { font-size: 10.5px; color: rgba(255,255,255,.75); margin-top: 2px; }
+  .tile.empty { display: flex; align-items: center; justify-content: center; border-style: dashed; border-color: #cfc8ba; color: var(--muted); background: transparent; aspect-ratio: 4/3; font-size: 14.5px; text-align: center; }
+  .tile.drag-src { opacity: .35; }
+  [data-sec] { border-radius: 16px; padding: 2px; }
+  [data-sec].drop-ok { outline: 2px dashed var(--acc); outline-offset: 6px; background: var(--acc-soft); }
+  [data-sec].drop-no { outline: 2px dashed #cfc8ba; outline-offset: 6px; }
+  .ghost { position: fixed; z-index: 50; transform: translate(-50%, -55%) scale(.95); width: 185px; pointer-events: none; border-radius: 16px; overflow: hidden; box-shadow: 0 14px 34px rgba(43,38,32,.3); background: #fff; }
+  .ghost img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+  .gname { padding: 7px 12px; font-size: 14px; font-weight: 600; background: #fff; }
   .msg { padding: 40px 20px; text-align: center; color: var(--muted); }
-  .overlay { position: fixed; inset: 0; background: rgba(2,6,23,.75); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
-  .card { background: var(--panel); border-radius: 16px; padding: 20px; max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; border: 1px solid #475569; }
-  .card h3 { margin-bottom: 14px; font-size: 18px; }
+  .overlay { position: fixed; inset: 0; background: rgba(43,38,32,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+  .card { background: var(--panel); border-radius: 18px; padding: 22px; max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; border: 1px solid var(--line); box-shadow: 0 18px 50px rgba(43,38,32,.25); }
+  .card h3 { margin-bottom: 14px; font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 20px; }
   .card label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 5px; }
   .row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
   .row .grow { flex: 1; }
@@ -48,25 +59,26 @@
   .pick img { width: 100%; height: 100%; object-fit: cover; }
   .pick.sel { border-color: var(--acc); }
   .seg { display: flex; gap: 6px; flex-wrap: wrap; }
-  .seg button { padding: 8px 12px; font-size: 13.5px; background: var(--bg); border: 1px solid #475569; }
-  .seg button.on { background: var(--acc); color: #082f49; border-color: var(--acc); font-weight: 600; }
-  .detail-img { width: 100%; border-radius: 12px; aspect-ratio: 16/9; object-fit: cover; }
-  .banner { background: #7f1d1d; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
-  .banner.ok { background: #14532d; }
+  .seg button { padding: 8px 12px; font-size: 13.5px; background: var(--panel); border: 1px solid var(--line); }
+  .seg button.on { background: var(--acc); color: #fff; border-color: var(--acc); font-weight: 700; }
+  .detail-img { width: 100%; border-radius: 14px; aspect-ratio: 16/9; object-fit: cover; }
+  .banner { background: #f6e2de; color: #7c2d1e; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
+  .banner.ok { background: #e3ede0; color: #2f4f2b; }
   footer { text-align: center; color: var(--muted); font-size: 12px; padding: 30px 0 20px; }
   footer a { color: var(--muted); }
   .cred-detail { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .hint { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
 <script>
 "use strict";
-const APP = "urlaubs-ideen", VER = "1.0";
+const APP = "urlaubs-ideen", VER = "1.1";
 const SECTIONS = [
   { key: "Aktuell in Planung", emoji: "🧭", title: "Aktuell in Planung" },
-  { key: "Vergangenheit", emoji: "🕰️", title: "Aus der Vergangenheit" },
-  { key: "Eines Tages", emoji: "💭", title: "Eines Tages" }
+  { key: "Eines Tages", emoji: "💭", title: "Eines Tages" },
+  { key: "Vergangenheit", emoji: "🕰️", title: "Aus der Vergangenheit" }
 ];
 const FIELDS = { name: "Name", img: "Bild-URL", cred: "Fotograf", notes: "Notizen", status: "Status" };
 let st = { view: "start", rows: [], loading: false, err: "", editing: null, add: null, cfgOpen: false };
@@ -76,8 +88,18 @@ const $ = () => document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const cfg = () => JSON.parse(localStorage.getItem(APP + "-cfg") || "null") || {};
 const saveCfg = c => localStorage.setItem(APP + "-cfg", JSON.stringify(c));
-const fv = (r, f) => r[f] ?? r[f.toLowerCase()] ?? "";
+const fv = (r, f) => {
+  if (!r) return "";
+  if (f in r) return r[f];
+  const k = Object.keys(r).find(k => k.toLowerCase() === f.toLowerCase());
+  return k ? r[k] : "";
+};
 const norm = s => String(s ?? "").trim();
+const friendly = e => {
+  const m = String(e && e.message || e);
+  if (/Failed to fetch|NetworkError|load failed/i.test(m)) return "Keine Verbindung zu Baserow (offline? Oder du bist in einer Vorschau ohne Internet, z. B. Canvas-Vorschau – nutze die GitHub-Pages-Version).";
+  return m;
+};
 
 function baserow(path, opts = {}) {
   const c = cfg();
@@ -86,7 +108,11 @@ function baserow(path, opts = {}) {
     ...opts,
     headers: { "Authorization": "Token " + c.token, "Content-Type": "application/json", ...(opts.headers || {}) }
   }).then(async r => {
-    if (!r.ok) throw new Error("Baserow-Fehler " + r.status + (r.status === 401 ? " (Token falsch?)" : ""));
+    if (!r.ok) {
+      let d = "";
+      try { d = " – " + (await r.json()).error || ""; } catch (e) {}
+      throw new Error("Baserow-Fehler " + r.status + (r.status === 401 ? " (Token falsch?)" : r.status === 400 ? d : ""));
+    }
     return r.status === 204 ? null : r.json();
   });
 }
@@ -101,7 +127,7 @@ async function loadRows() {
       if (!d.next) break; page++;
     }
     st.rows = all;
-  } catch (e) { st.err = e.message; }
+  } catch (e) { st.err = friendly(e); }
   st.loading = false; render();
 }
 
@@ -120,17 +146,18 @@ function render() {
 }
 
 function renderMain() {
-  let h = `<header><h1>🌍 Urlaubsideen</h1>
+  let h = `<header><h1>Urlaubsideen</h1>
     <div><button class="icon-btn" title="Idee hinzufügen" onclick="openAdd()">➕</button>
     <button class="icon-btn" title="Einstellungen" onclick="st.cfgOpen=true;render()">⚙️</button></div></header>`;
   if (st.err) h += `<div class="banner">${esc(st.err)}</div>`;
   for (const s of SECTIONS) {
     const rows = st.rows.filter(r => secOf(r) === s.key);
-    h += `<div class="sec"><h2>${s.emoji} ${s.title}</h2><span class="n">${rows.length}</span></div><div class="grid">`;
+    h += `<div class="sec"><h2>${s.emoji} ${s.title}</h2><span class="n">${rows.length}</span></div>
+      <div class="grid" data-sec="${esc(s.key)}">`;
     for (const r of rows) {
       const img = fv(r, FIELDS.img), cred = fv(r, FIELDS.cred);
-      h += `<div class="tile" onclick="openEdit(${r.id})">
-        ${img ? `<img src="${esc(img)}" alt="${esc(fv(r, FIELDS.name))}" loading="lazy">` : ""}
+      h += `<div class="tile" onpointerdown="tileDown(event, ${r.id})" onclick="tileClick(${r.id})">
+        ${img ? `<img src="${esc(img)}" alt="${esc(fv(r, FIELDS.name))}" loading="lazy" draggable="false">` : ""}
         <div class="cap"><div class="name">${esc(fv(r, FIELDS.name) || "(ohne Name)")}</div>
         ${cred ? `<div class="cred">Foto: ${esc(cred)} / Unsplash</div>` : ""}</div></div>`;
     }
@@ -138,7 +165,7 @@ function renderMain() {
     h += `</div>`;
   }
   if (!st.rows.length && !st.err) h += `<div class="msg">Noch keine Ideen. Lege die erste an mit ➕ !</div>`;
-  h += `<footer>Urlaubsideen v${VER} · Fotos via <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></footer>`;
+  h += `<footer>Urlaubsideen v${VER} · Ziehen zum Verschieben · Fotos via <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></footer>`;
   $("app").innerHTML = h;
 }
 
@@ -156,7 +183,6 @@ function renderCfg(first) {
     <label>Unsplash Access Key (optional – für die Bildersuche beim Anlegen; ohne Key kannst du Bild-URLs manuell einfügen)</label>
     <input id="cfUnsplash" type="password" value="${esc(c.unsplashKey || "")}" placeholder="Access Key von unsplash.com/developers">
     <div class="row"><button class="primary grow" onclick="saveSettings()">💾 Speichern & öffnen</button></div>
-    <div id="cfgMsg"></div>
   </div>`;
 }
 function saveSettings() {
@@ -179,6 +205,7 @@ function renderAdd() {
   }
   $("app").innerHTML = `<div class="overlay" onclick="if(event.target===this){st.add=null;render()}"><div class="card">
     <h3>➕ Neue Urlaubsidee</h3>
+    ${a.saveErr ? `<div class="banner">${esc(a.saveErr)}</div>` : ""}
     <label>Location / Name</label>
     <input id="addName" value="${esc(a.name)}" placeholder="z. B. Lisbon" oninput="st.add.name=this.value">
     <label>Kategorie</label>
@@ -205,11 +232,12 @@ async function doSearch() {
       credit: norm((p.user && p.user.name) || "Unsplash-Fotograf*in")
     }));
     a.picked = a.results.length ? 0 : null;
-  } catch (e) { a.error = e.message; }
+  } catch (e) { a.error = friendly(e); }
   a.searching = false; render();
 }
 async function doAdd() {
   const a = st.add;
+  a.saveErr = ""; render();
   const img = a.picked != null ? a.results[a.picked] : null;
   const body = {
     [FIELDS.name]: norm(a.name), [FIELDS.status]: a.sec,
@@ -217,13 +245,13 @@ async function doAdd() {
     [FIELDS.cred]: img ? img.credit : "", [FIELDS.notes]: ""
   };
   try { await baserow("?user_field_names=true", { method: "POST", body: JSON.stringify(body) }); }
-  catch (e) { alert("Speichern fehlgeschlagen: " + e.message); return; }
+  catch (e) { a.saveErr = "Speichern fehlgeschlagen: " + friendly(e); render(); return; }
   st.add = null; loadRows();
 }
-function openAdd(sec) { st.add = { name: "", sec: sec || "Aktuell in Planung", url: "", results: null, picked: null, searching: false, error: "" }; render(); }
+function openAdd(sec) { st.add = { name: "", sec: sec || "Aktuell in Planung", url: "", results: null, picked: null, searching: false, error: "", saveErr: "" }; render(); }
 
 function renderEdit() {
-  const r = st.editing.row, d = st.editing;
+  const d = st.editing;
   $("app").innerHTML = `<div class="overlay" onclick="if(event.target===this){st.editing=null;render()}"><div class="card">
     ${d.img ? `<img class="detail-img" src="${esc(d.img)}" alt="">` : ""}
     <h3 style="margin-top:14px">${esc(d.name)}</h3>
@@ -247,14 +275,97 @@ function openEdit(id) {
 async function doSave() {
   const d = st.editing;
   try { await rowPatch(d.id, { [FIELDS.name]: norm(d.name), [FIELDS.status]: d.sec, [FIELDS.notes]: d.notes, [FIELDS.img]: norm(d.img) }); }
-  catch (e) { document.getElementById("edMsg").textContent = "Fehler: " + e.message; return; }
+  catch (e) { document.getElementById("edMsg").textContent = "Fehler: " + friendly(e); return; }
   st.editing = null; loadRows();
 }
 async function doDelete() {
   if (!confirm("Diese Urlaubsidee endgültig löschen?")) return;
   try { await baserow(String(st.editing.id) + "/", { method: "DELETE" }); }
-  catch (e) { document.getElementById("edMsg").textContent = "Fehler: " + e.message; return; }
+  catch (e) { document.getElementById("edMsg").textContent = "Fehler: " + friendly(e); return; }
   st.editing = null; loadRows();
+}
+
+// ---------- drag & drop zwischen Sektionen ----------
+let drag = null, suppressClick = false;
+
+function tileClick(id) {
+  if (suppressClick) { suppressClick = false; return; }
+  openEdit(id);
+}
+function tileDown(e, id) {
+  if (e.button != null && e.button !== 0) return;
+  const el = e.currentTarget;
+  drag = { id, el, sx: e.clientX, sy: e.clientY, mx: e.clientX, my: e.clientY, started: false, ghost: null, lp: null, target: null };
+  if (e.pointerType !== "mouse") {
+    drag.lp = setTimeout(() => {
+      if (!drag) return;
+      if (Math.hypot(drag.mx - drag.sx, drag.my - drag.sy) < 15) startDrag(drag.mx, drag.my);
+    }, 400);
+  }
+  window.addEventListener("pointermove", tileMove);
+  window.addEventListener("pointerup", tileUp);
+  window.addEventListener("pointercancel", tileUp);
+}
+function startDrag(x, y) {
+  if (!drag || drag.started) return;
+  drag.started = true; suppressClick = true;
+  const r = st.rows.find(v => v.id === drag.id); if (!r) { drag = null; return; }
+  const img = fv(r, FIELDS.img);
+  const g = document.createElement("div");
+  g.className = "ghost";
+  g.innerHTML = (img ? `<img src="${esc(img)}" alt="">` : "") + `<div class="gname">${esc(fv(r, FIELDS.name))}</div>`;
+  document.body.appendChild(g);
+  drag.ghost = g;
+  drag.el.classList.add("drag-src");
+  moveGhost(x, y);
+  clearDropMarks();
+  markSection(x, y);
+}
+function moveGhost(x, y) { const g = drag.ghost; g.style.left = x + "px"; g.style.top = y + "px"; }
+function clearDropMarks() { document.querySelectorAll(".drop-ok,.drop-no").forEach(x => x.classList.remove("drop-ok", "drop-no")); }
+function markSection(x, y) {
+  if (!drag.ghost) return null;
+  drag.ghost.style.display = "none";
+  const t = document.elementFromPoint(x, y);
+  drag.ghost.style.display = "";
+  const sec = t && t.closest ? t.closest("[data-sec]") : null;
+  clearDropMarks();
+  if (sec) {
+    const own = secOf(st.rows.find(r => r.id === drag.id));
+    sec.classList.add(sec.dataset.sec === own ? "drop-no" : "drop-ok");
+    return sec.dataset.sec;
+  }
+  return null;
+}
+function tileMove(e) {
+  if (!drag) return;
+  drag.mx = e.clientX; drag.my = e.clientY;
+  if (!drag.started) {
+    if (e.pointerType === "mouse" && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 10) {
+      clearTimeout(drag.lp); startDrag(e.clientX, e.clientY);
+    }
+    if (!drag.started) return;
+  }
+  e.preventDefault();
+  moveGhost(e.clientX, e.clientY);
+  drag.target = markSection(e.clientX, e.clientY);
+}
+function tileUp(e) {
+  if (!drag) return;
+  const d = drag; drag = null;
+  clearTimeout(d.lp);
+  window.removeEventListener("pointermove", tileMove);
+  window.removeEventListener("pointerup", tileUp);
+  window.removeEventListener("pointercancel", tileUp);
+  if (d.ghost) { d.ghost.remove(); d.el.classList.remove("drag-src"); }
+  clearDropMarks();
+  if (!d.started || !d.target) return;
+  const r = st.rows.find(v => v.id === d.id);
+  if (r && secOf(r) !== d.target) {
+    rowPatch(d.id, { [FIELDS.status]: d.target })
+      .then(() => loadRows())
+      .catch(err => { st.err = friendly(err); render(); });
+  }
 }
 
 render();
