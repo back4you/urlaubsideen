@@ -81,7 +81,7 @@
 <div class="wrap" id="app"></div>
 <script>
 "use strict";
-const APP = "urlaubs-ideen", VER = "1.6";
+const APP = "urlaubs-ideen", VER = "1.7";
 const SECTIONS = [
   { key: "Aktuell in Planung", emoji: "🧭", title: "Aktuell in Planung" },
   { key: "Eines Tages", emoji: "💭", title: "Eines Tages" },
@@ -135,10 +135,14 @@ async function loadFields() {
   const c = cfg();
   try {
     const r = await fetch(`https://api.baserow.io/api/database/fields/table/${c.tableId}/`, { headers: { "Authorization": "Token " + c.token } });
-    if (!r.ok) { st.fields = null; return; }
+    if (!r.ok) { st.fields = null; st.selectMap = null; return; }
     const fs = await r.json();
-    st.fields = Array.isArray(fs) ? fs.map(f => f.name) : null;
-  } catch (e) { st.fields = null; }
+    if (Array.isArray(fs)) {
+      st.fields = fs.map(f => f.name);
+      st.selectMap = {};
+      fs.forEach(f => { if (Array.isArray(f.select_options)) st.selectMap[f.name] = f.select_options.map(o => o.value); });
+    } else { st.fields = null; st.selectMap = null; }
+  } catch (e) { st.fields = null; st.selectMap = null; }
 }
 const sendBody = body => {
   const nk = s => String(s).toLowerCase().replace(/[\s\-_]/g, "");
@@ -146,7 +150,15 @@ const sendBody = body => {
   const out = {};
   for (const [k, v] of Object.entries(body)) {
     const actual = st.fields.find(f => nk(f) === nk(k));
-    if (actual) out[actual] = v;
+    if (!actual) continue;
+    let val = v;
+    if (typeof v === "string" && st.selectMap && Array.isArray(st.selectMap[actual])) {
+      const opts = st.selectMap[actual];
+      const m = opts.find(o => nk(o) === nk(v))
+        || opts.find(o => { const c = secOf({ [k]: o }); return c !== "" && c === v; });
+      if (m !== undefined) val = m;
+    }
+    out[actual] = val;
   }
   return out;
 };
